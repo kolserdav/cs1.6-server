@@ -29,17 +29,10 @@ persistence:
   # Путь на хосте для данных сервера
   hostPath: "/data/cs16-server"
 
-# Сервис
 service:
-  type: LoadBalancer
-  # Для внешнего IP (если поддерживается LoadBalancer)
-  loadBalancerIP: ""
-  # Аннотации для сервиса
-  annotations: {}
-  # NodePort (если type: NodePort)
+  type: NodePort
   nodePort: 30015
-  # Дополнительные порты для других сервисов (HLTV, etc.)
-  extraPorts: []
+  tcpNodePort: 30015
 
 # Ресурсы контейнера
 resources:

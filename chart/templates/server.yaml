@@ -104,15 +104,17 @@ metadata:
   labels:
     {{- include "cs16-server.labels" . | nindent 4 }}
 spec:
-  type: {{ .Values.service.type }}
+  type: NodePort
   ports:
     - port: {{ .Values.server.port }}
       targetPort: game
       protocol: UDP
       name: game
+      nodePort: {{ .Values.service.nodePort }}
     - port: {{ .Values.server.port }}
       targetPort: game-tcp
       protocol: TCP
       name: game-tcp
+      nodePort: {{ .Values.service.tcpNodePort | default .Values.service.nodePort }}
   selector:
     {{- include "cs16-server.selectorLabels" . | nindent 4 }}
