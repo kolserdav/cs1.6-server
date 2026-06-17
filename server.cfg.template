@@ -1,0 +1,12 @@
+hostname "${HOSTNAME}"
+rcon_password "${RCON_PASSWORD}"
+sv_cheats 0
+mp_timelimit 30
+mp_maxrounds 0
+sv_lan 0
+sv_password ""
+log on
+sv_logbans 1
+sv_logecho 1
+sv_logfile 1
+sv_log_onefile 0

@@ -1,0 +1,118 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "cs16-server.fullname" . }}-config
+  labels:
+    {{- include "cs16-server.labels" . | nindent 4 }}
+data:
+  server.cfg.template: |
+    hostname "${HOSTNAME}"
+    rcon_password "${RCON_PASSWORD}"
+    sv_region 3
+    sv_lan 0
+    sv_maxrate 25000
+    sv_minrate 2500
+    sv_maxupdaterate 101
+    sv_minupdaterate 20
+    sv_maxspeed 320
+    sv_airaccelerate 10
+    sv_airmove 1
+    sv_gravity 800
+    mp_timelimit 30
+    mp_roundtime 2
+    mp_freezetime 5
+    mp_buytime 1.5
+    mp_startmoney 800
+    mp_c4timer 45
+    mp_fraglimit 0
+    mp_maxrounds 0
+    mp_winlimit 0
+    mp_autoteambalance 1
+    mp_limitteams 1
+    mp_friendlyfire 0
+    mp_tkpunish 1
+    mp_autokick 1
+    mp_hostagepenalty 2
+    log on
+    mp_logdetail 3
+    mp_logmessages 1
+    sv_allowdownload 1
+    sv_allowupload 1
+    sv_downloadurl ""
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cs16-server.fullname" . }}
+  labels:
+    {{- include "cs16-server.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cs16-server.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cs16-server.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: cs16-server
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: {{ .Values.server.port | quote }}
+            - name: MAXPLAYERS
+              value: {{ .Values.server.maxPlayers | quote }}
+            - name: MAP
+              value: {{ .Values.server.map | quote }}
+            - name: RCON_PASSWORD
+              value: {{ .Values.server.rconPassword | quote }}
+            - name: HOSTNAME
+              value: {{ .Values.server.hostname | quote }}
+          ports:
+            - name: game
+              containerPort: {{ .Values.server.port }}
+              protocol: UDP
+            - name: game-tcp
+              containerPort: {{ .Values.server.port }}
+              protocol: TCP
+          volumeMounts:
+            - name: data
+              mountPath: /hlds
+            - name: config
+              mountPath: /server.cfg.template
+              subPath: server.cfg.template
+      volumes:
+        - name: data
+          hostPath:
+            path: {{ .Values.persistence.hostPath }}
+            type: DirectoryOrCreate
+        - name: config
+          configMap:
+            name: {{ include "cs16-server.fullname" . }}-config
+      nodeSelector:
+            node: {{ .Values.nodeSelector.core }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "cs16-server.fullname" . }}
+  labels:
+    {{- include "cs16-server.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.service.type }}
+  ports:
+    - port: {{ .Values.server.port }}
+      targetPort: game
+      protocol: UDP
+      name: game
+    - port: {{ .Values.server.port }}
+      targetPort: game-tcp
+      protocol: TCP
+      name: game-tcp
+  selector:
+    {{- include "cs16-server.selectorLabels" . | nindent 4 }}

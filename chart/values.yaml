@@ -1,0 +1,88 @@
+# Количество реплик (обычно 1 для игрового сервера)
+replicaCount: 1
+
+image:
+  repository: cs16-server
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+imagePullSecrets: []
+nameOverride: ""
+fullnameOverride: ""
+
+nodeSelector:
+  core: core
+
+# Конфигурация сервера
+server:
+  port: 27015
+  maxPlayers: 16
+  map: "de_dust2"
+  rconPassword: "changeme_please"
+  hostname: "CS 1.6 K8s Server"
+  # Дополнительные параметры командной строки hlds
+  extraArgs: ""
+  # Пример: extraArgs: "+sv_lan 0 +sv_region 3"
+
+# Настройки хранилища
+persistence:
+  # Путь на хосте для данных сервера
+  hostPath: "/data/cs16-server"
+
+# Сервис
+service:
+  type: LoadBalancer
+  # Для внешнего IP (если поддерживается LoadBalancer)
+  loadBalancerIP: ""
+  # Аннотации для сервиса
+  annotations: {}
+  # NodePort (если type: NodePort)
+  nodePort: 30015
+  # Дополнительные порты для других сервисов (HLTV, etc.)
+  extraPorts: []
+
+# Ресурсы контейнера
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "500m"
+  limits:
+    memory: "1Gi"
+    cpu: "1000m"
+
+# Настройки автомасштабирования (обычно не требуется для игровых серверов)
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 1
+  targetCPUUtilizationPercentage: 80
+
+# Tolerations
+tolerations: []
+
+# Affinity
+affinity: {}
+
+# Pod annotations
+podAnnotations: {}
+
+# Pod security context
+podSecurityContext: {}
+
+# Container security context
+securityContext: {}
+
+# Настройки сети
+networkPolicy:
+  enabled: false
+
+# Мониторинг
+monitoring:
+  enabled: false
+  serviceMonitor:
+    enabled: false
+
+# Настройки обновления
+updateStrategy:
+  type: Recreate
+
